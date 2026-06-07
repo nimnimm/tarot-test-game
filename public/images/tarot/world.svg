@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 320">
+  <rect width="200" height="320" rx="8" fill="#f5e6c8"/>
+  <rect x="10" y="10" width="180" height="300" rx="4" stroke="#8b6914" stroke-width="2" fill="#fff8e7"/>
+  <text x="100" y="40" text-anchor="middle" fill="#8b6914" font-size="12" font-family="serif">XXI</text>
+  <ellipse cx="100" cy="150" rx="55" ry="55" fill="none" stroke="#4169e1" stroke-width="3"/>
+  <circle cx="100" cy="150" r="25" fill="#9370db" opacity="0.5"/>
+  <text x="100" y="270" text-anchor="middle" fill="#333" font-size="16" font-weight="bold" font-family="serif">World</text>
+</svg>

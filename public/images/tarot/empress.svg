@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 320">
+  <rect width="200" height="320" rx="8" fill="#f5e6c8"/>
+  <rect x="10" y="10" width="180" height="300" rx="4" stroke="#8b6914" stroke-width="2" fill="#fff8e7"/>
+  <text x="100" y="40" text-anchor="middle" fill="#8b6914" font-size="12" font-family="serif">III</text>
+  <ellipse cx="100" cy="130" rx="40" ry="50" fill="#ffd700" opacity="0.3"/>
+  <circle cx="100" cy="120" r="20" fill="#ffd700"/>
+  <rect x="80" y="150" width="40" height="60" rx="4" fill="#228b22"/>
+  <text x="100" y="270" text-anchor="middle" fill="#333" font-size="16" font-weight="bold" font-family="serif">Empress</text>
+</svg>
