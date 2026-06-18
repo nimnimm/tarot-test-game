@@ -2,7 +2,7 @@ import type { AdClickStats, Counselor, TarotResultCard } from "@/types/game";
 
 export const SECRET_CODE = "HELP";
 
-export const SUPPORT_PHONE = "01000002614";
+export const SUPPORT_PHONE = "01000003614";
 
 export const VALID_EMAIL = "bbd@nextbridge.test";
 
@@ -70,12 +70,27 @@ export const NAMNARIN_COUNSELOR: Counselor = {
   imageSrc: "/images/counselors/nam-narin.svg",
 };
 
-export const BLINK_PATTERN: (number | "blackout" | "reset")[] = [
-  2, 6, 1, 4, "blackout", "reset",
-];
+export const PARK_JUNHO_IMAGE_PATTERN = [
+  "3eyes",
+  "6eyes",
+  "1eye",
+  "4eyes",
+  "blackout",
+  "reset",
+] as const;
+
+export type ParkJunhoImageState = (typeof PARK_JUNHO_IMAGE_PATTERN)[number];
+
+export const PARK_JUNHO_IMAGES: Record<Exclude<ParkJunhoImageState, "blackout" | "reset">, string> = {
+  "3eyes": "/images/counselors/park-junho-3eyes.svg",
+  "6eyes": "/images/counselors/park-junho-6eyes.svg",
+  "1eye": "/images/counselors/park-junho-1eye.svg",
+  "4eyes": "/images/counselors/park-junho-4eyes.svg",
+};
 
 export const AD_BANNERS = [
-  { id: "ad_sidebar", label: "특가 세일", variant: "sidebar" as const },
+  { id: "ad_sidebar_01", label: "특가 세일", variant: "sidebar" as const },
+  { id: "ad_sidebar_02", label: "한정 이벤트", variant: "sidebar" as const },
   { id: "ad_bottom", label: "무료 체험", variant: "bottom" as const },
 ];
 

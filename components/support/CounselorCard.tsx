@@ -1,9 +1,12 @@
 "use client";
 
-import { useCallback, useState } from "react";
-import Image from "next/image";
+import { useState } from "react";
 import type { Counselor } from "@/types/game";
-import { BLINK_PATTERN } from "@/lib/constants";
+import {
+  PARK_JUNHO_IMAGE_PATTERN,
+  PARK_JUNHO_IMAGES,
+  type ParkJunhoImageState,
+} from "@/lib/constants";
 
 type CounselorCardProps = {
   counselor: Counselor;
@@ -11,31 +14,31 @@ type CounselorCardProps = {
 
 export default function CounselorCard({ counselor }: CounselorCardProps) {
   const [clickCount, setClickCount] = useState(0);
-  const [isBlackout, setIsBlackout] = useState(false);
-  const [blinkCount, setBlinkCount] = useState(0);
-
-  const runBlink = useCallback((times: number) => {
-    const blinkDuration = 0.45;
-    setBlinkCount(times);
-    setTimeout(() => setBlinkCount(0), times * blinkDuration * 1000 * 2);
-  }, []);
+  const [photoState, setPhotoState] = useState<ParkJunhoImageState | "default">("default");
 
   const handlePhotoClick = () => {
     if (!counselor.hasBlinkInteraction) return;
 
-    const patternIndex = clickCount % BLINK_PATTERN.length;
-    const action = BLINK_PATTERN[patternIndex];
+    const patternIndex = clickCount % PARK_JUNHO_IMAGE_PATTERN.length;
+    const action = PARK_JUNHO_IMAGE_PATTERN[patternIndex];
 
     if (action === "blackout") {
-      setIsBlackout(true);
+      setPhotoState("blackout");
     } else if (action === "reset") {
-      setIsBlackout(false);
+      setPhotoState("default");
     } else {
-      runBlink(action);
+      setPhotoState(action);
     }
 
     setClickCount((c) => c + 1);
   };
+
+  const imageSrc =
+    photoState === "default"
+      ? counselor.imageSrc
+      : photoState === "blackout"
+        ? null
+        : PARK_JUNHO_IMAGES[photoState];
 
   return (
     <div className="flex items-start gap-3 border border-[#808080] bg-white p-3">
@@ -47,27 +50,17 @@ export default function CounselorCard({ counselor }: CounselorCardProps) {
         }`}
         aria-label={`${counselor.name} 사진${counselor.hasBlinkInteraction ? " (클릭 가능)" : ""}`}
       >
-        {isBlackout ? (
-          <div className="absolute inset-0 bg-black transition-colors duration-300" />
-        ) : (
-          <>
-            <Image
-              src={counselor.imageSrc}
-              alt={counselor.name}
-              fill
-              className="object-cover"
-              sizes="80px"
-            />
-            {blinkCount > 0 && (
-              <div
-                className="absolute inset-0 bg-[#c8d8e8]"
-                style={{
-                  animation: `blink 0.45s ease-in-out 0s ${blinkCount}`,
-                }}
-              />
-            )}
-          </>
-        )}
+        {photoState === "blackout" ? (
+          <div className="absolute inset-0 bg-black" />
+        ) : imageSrc ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={imageSrc}
+            alt={counselor.name}
+            className="h-full w-full object-cover"
+            draggable={false}
+          />
+        ) : null}
       </button>
       <div className="text-sm text-[#333]">
         <p className="font-bold text-[#000080]">{counselor.name}</p>
