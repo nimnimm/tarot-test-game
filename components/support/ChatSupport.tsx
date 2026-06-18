@@ -123,7 +123,7 @@ export default function ChatSupport() {
         return prev;
       });
     },
-    []
+    [persistSession]
   );
 
   useEffect(() => {

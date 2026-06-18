@@ -5,16 +5,17 @@ import type { Counselor } from "@/types/game";
 import {
   PARK_JUNHO_IMAGE_PATTERN,
   PARK_JUNHO_IMAGES,
-  type ParkJunhoImageState,
 } from "@/lib/constants";
 
 type CounselorCardProps = {
   counselor: Counselor;
 };
 
+type ParkJunhoPhotoState = "default" | "blackout" | keyof typeof PARK_JUNHO_IMAGES;
+
 export default function CounselorCard({ counselor }: CounselorCardProps) {
   const [clickCount, setClickCount] = useState(0);
-  const [photoState, setPhotoState] = useState<ParkJunhoImageState | "default">("default");
+  const [photoState, setPhotoState] = useState<ParkJunhoPhotoState>("default");
 
   const handlePhotoClick = () => {
     if (!counselor.hasBlinkInteraction) return;

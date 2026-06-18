@@ -1,4 +1,4 @@
-import type { AdClickStats, Counselor, TarotResultCard } from "@/types/game";
+import type { Counselor, TarotResultCard } from "@/types/game";
 
 export const SECRET_CODE = "HELP";
 
