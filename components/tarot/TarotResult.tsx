@@ -7,7 +7,7 @@ import TarotCardImage from "./TarotCardImage";
 export default function TarotResult() {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const cardWidth = 144;
-  const overlap = 88;
+  const overlap = 72;
 
   return (
     <div className="relative mx-auto flex h-64 w-full max-w-3xl items-center justify-center px-4 sm:h-72">

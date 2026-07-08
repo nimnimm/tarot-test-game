@@ -11,6 +11,7 @@ type TarotCardProps = {
   label?: string;
   onSelect?: (index: number) => void;
   disabled?: boolean;
+  compact?: boolean;
   className?: string;
   style?: React.CSSProperties;
   onMouseEnter?: () => void;
@@ -26,6 +27,7 @@ export default function TarotCard({
   label,
   onSelect,
   disabled = false,
+  compact = false,
   className = "",
   style,
   onMouseEnter,
@@ -56,13 +58,19 @@ export default function TarotCard({
       onMouseLeave={onMouseLeave}
       style={style}
       className={`relative shrink-0 cursor-pointer transition-all duration-300 ease-out focus:outline-none focus:ring-2 focus:ring-purple-400/60 ${
-        isSelected ? "scale-110 -translate-y-4 z-20" : "hover:scale-105 hover:-translate-y-3 hover:z-10"
+        compact
+          ? isSelected
+            ? "scale-105 z-20"
+            : ""
+          : isSelected
+            ? "scale-110 -translate-y-4 z-20"
+            : "hover:scale-105 hover:-translate-y-3 hover:z-10"
       } ${disabled && !isSelected ? "pointer-events-none" : ""} ${className}`}
     >
       <div
-        className={`relative h-44 w-28 overflow-hidden rounded-lg border-2 border-amber-600/60 shadow-lg shadow-purple-900/50 sm:h-52 sm:w-32 md:h-56 md:w-36 ${
-          isRevealed ? "card-flip" : ""
-        }`}
+        className={`relative overflow-hidden rounded-lg border-2 border-amber-600/60 shadow-lg shadow-purple-900/50 ${
+          compact ? "mx-auto h-28 w-[4.5rem]" : "h-44 w-28 sm:h-52 sm:w-32 md:h-56 md:w-36"
+        } ${isRevealed ? "card-flip" : ""}`}
       >
         {isRevealed && frontSrc ? (
           <TarotCardImage

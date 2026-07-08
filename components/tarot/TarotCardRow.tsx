@@ -18,37 +18,48 @@ export default function TarotCardRow({
 }: TarotCardRowProps) {
   const indices = visibleIndices ?? Array.from({ length: TOTAL_TAROT_CARDS }, (_, i) => i);
 
-  return (
-    <div className="flex items-center justify-center gap-0 overflow-x-auto px-4 py-8 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      <div className="flex items-center">
-        {indices.map((index, i) => {
-          const resultIndex = selectedCards.indexOf(index);
-          const resultCard = resultIndex >= 0 ? FIXED_RESULT_CARDS[resultIndex] : undefined;
+  const renderCard = (index: number, i: number, compact: boolean) => {
+    const resultIndex = selectedCards.indexOf(index);
+    const resultCard = resultIndex >= 0 ? FIXED_RESULT_CARDS[resultIndex] : undefined;
 
-          return (
-            <div
-              key={index}
-              className="relative"
-              style={{ marginLeft: i === 0 ? 0 : "-2rem" }}
-            >
-              <TarotCard
-                index={index}
-                isSelected={selectedCards.includes(index)}
-                isRevealed={revealed && resultCard !== undefined}
-                frontSrc={resultCard?.imageSrc}
-                reversed={resultCard?.reversed}
-                label={resultCard?.label}
-                onSelect={onSelect}
-                disabled={
-                  revealed ||
-                  selectedCards.length >= MAX_CARD_SELECTION ||
-                  selectedCards.includes(index)
-                }
-              />
-            </div>
-          );
-        })}
+    return (
+      <div
+        key={index}
+        className={compact ? "relative" : "relative"}
+        style={compact ? undefined : { marginLeft: i === 0 ? 0 : "-2rem" }}
+      >
+        <TarotCard
+          index={index}
+          compact={compact}
+          isSelected={selectedCards.includes(index)}
+          isRevealed={revealed && resultCard !== undefined}
+          frontSrc={resultCard?.imageSrc}
+          reversed={resultCard?.reversed}
+          label={resultCard?.label}
+          onSelect={onSelect}
+          disabled={
+            revealed ||
+            selectedCards.length >= MAX_CARD_SELECTION ||
+            selectedCards.includes(index)
+          }
+        />
       </div>
-    </div>
+    );
+  };
+
+  return (
+    <>
+      {/* 모바일: 4열 × 5행 그리드 */}
+      <div className="grid grid-cols-4 gap-2 px-3 py-6 sm:hidden">
+        {indices.map((index, i) => renderCard(index, i, true))}
+      </div>
+
+      {/* 데스크톱: 겹친 일렬 배치 */}
+      <div className="hidden items-center justify-center gap-0 overflow-x-auto px-4 py-8 sm:flex [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex items-center">
+          {indices.map((index, i) => renderCard(index, i, false))}
+        </div>
+      </div>
+    </>
   );
 }

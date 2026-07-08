@@ -64,6 +64,11 @@ export default function CounselorCard({ counselor }: CounselorCardProps) {
         ) : null}
       </button>
       <div className="text-sm text-[#333]">
+        {counselor.isNewEmployee && (
+          <p className="mb-1 inline-block rounded border border-[#000080] bg-[#e8e8ff] px-2 py-0.5 text-xs font-bold text-[#000080]">
+            신입사원
+          </p>
+        )}
         <p className="font-bold text-[#000080]">{counselor.name}</p>
         <p>성별: {counselor.gender}</p>
         <p>나이: {counselor.age}세</p>

@@ -2,13 +2,15 @@ import type { Counselor, TarotResultCard } from "@/types/game";
 
 export const SECRET_CODE = "HELP";
 
+export const HINT_CODE = "HINT";
+
 export const SUPPORT_PHONE = "01000003614";
 
 export const VALID_EMAIL = "bbd@nextbridge.test";
 
 export const MAX_CARD_SELECTION = 4;
 
-export const TOTAL_TAROT_CARDS = 12;
+export const TOTAL_TAROT_CARDS = 20;
 
 export const FIXED_RESULT_CARDS: TarotResultCard[] = [
   { name: "hanged-man", label: "Hanged man", imageSrc: "/images/tarot/hanged-man.svg" },
@@ -68,6 +70,7 @@ export const NAMNARIN_COUNSELOR: Counselor = {
   age: 23,
   email: "-",
   imageSrc: "/images/counselors/nam-narin.svg",
+  isNewEmployee: true,
 };
 
 export const PARK_JUNHO_IMAGE_PATTERN = [
@@ -96,4 +99,9 @@ export const AD_BANNERS = [
 
 export function normalizeCode(input: string): string {
   return input.trim().toUpperCase();
+}
+
+export function isValidSupportPhone(input: string): boolean {
+  const digits = input.replace(/\D/g, "");
+  return digits === SUPPORT_PHONE;
 }

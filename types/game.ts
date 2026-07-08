@@ -21,6 +21,7 @@ export type Counselor = {
   email: string;
   imageSrc: string;
   hasBlinkInteraction?: boolean;
+  isNewEmployee?: boolean;
 };
 
 export type TarotResultCard = {

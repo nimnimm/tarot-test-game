@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChatMessage, ChatState, StoredChatMessage } from "@/types/game";
-import { SUPPORT_PHONE } from "@/lib/constants";
+import { isValidSupportPhone } from "@/lib/constants";
 import { getChatSession, saveChatSession, setHasPassedSupportFlow } from "@/lib/storage";
 import Button from "@/components/common/Button";
 
@@ -218,7 +218,7 @@ export default function ChatSupport() {
     }
 
     if (currentState === "awaitingPhoneNumber") {
-      if (trimmed === SUPPORT_PHONE) {
+      if (isValidSupportPhone(trimmed)) {
         await addMessagesSequentially(
           [
             "소중한 시간을 내어 본 사이트에 채용 지원해주셔서 감사드립니다.",
