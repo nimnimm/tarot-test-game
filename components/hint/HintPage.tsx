@@ -7,10 +7,21 @@ type HintSectionProps = {
   title: string;
   hints: string[];
   answer: string;
+  imageSrc?: string;
+  imageLabel?: string;
+  hintsAfterImage?: string[];
 };
 
-function HintSection({ title, hints, answer }: HintSectionProps) {
+function HintSection({
+  title,
+  hints,
+  answer,
+  imageSrc,
+  imageLabel = "스도쿠 확인",
+  hintsAfterImage,
+}: HintSectionProps) {
   const [hintsOpen, setHintsOpen] = useState(false);
+  const [imageOpen, setImageOpen] = useState(false);
   const [answerOpen, setAnswerOpen] = useState(false);
 
   return (
@@ -30,6 +41,37 @@ function HintSection({ title, hints, answer }: HintSectionProps) {
       {hintsOpen && (
         <div className="space-y-2 border-t border-purple-500/20 px-4 py-3 text-sm text-purple-200/90">
           {hints.map((hint) => (
+            <p key={hint}>- {hint}</p>
+          ))}
+
+          {imageSrc && (
+            <>
+              <button
+                type="button"
+                onClick={() => setImageOpen((prev) => !prev)}
+                className="mt-3 flex w-full items-center justify-between rounded-md border border-purple-500/30 bg-[#120820] px-3 py-2 text-left text-sm text-purple-200 transition hover:bg-purple-900/20 focus:outline-none focus:ring-2 focus:ring-purple-400/50"
+                aria-expanded={imageOpen}
+              >
+                <span>{imageLabel}</span>
+                <span className="text-purple-400" aria-hidden="true">
+                  {imageOpen ? "▲" : "▼"}
+                </span>
+              </button>
+
+              {imageOpen && (
+                <div className="rounded-md border border-purple-500/20 bg-white p-2">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={imageSrc}
+                    alt="스도쿠 힌트 이미지"
+                    className="mx-auto h-auto w-full max-w-lg"
+                  />
+                </div>
+              )}
+            </>
+          )}
+
+          {hintsAfterImage?.map((hint) => (
             <p key={hint}>- {hint}</p>
           ))}
 
@@ -78,6 +120,20 @@ const HINT_SECTIONS: HintSectionProps[] = [
       "이름 초성의 한글 순서와 메일 앞부분 알파벳의 순서를 비교해주세요.",
     ],
     answer: "bbd@nextbridge.test",
+  },
+  {
+    title: "4. 잠금 메일 암호",
+    hints: [
+      "메일을 확인해 이미지 속 스도쿠를 풀어주세요.",
+      "스도쿠는 각각의 가로줄과 세로줄, 박스안에 1~9의 숫자가 중복없이 하나씩 들어가는 숫자 퍼즐입니다.",
+    ],
+    imageSrc: "/images/hint/sudoku-answer.png",
+    imageLabel: "스도쿠 확인",
+    hintsAfterImage: [
+      "채팅창으로 돌아가 아무 채팅이나 치면 메시지가 올라옵니다.",
+      "메시지에 적힌 한글 초성의 형태를 스도쿠와 비교해 암호를 찾아주세요.",
+    ],
+    answer: "6551",
   },
 ];
 

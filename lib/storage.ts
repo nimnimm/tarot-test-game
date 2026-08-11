@@ -3,6 +3,10 @@ import type { AdClickStats, StoredChatSession } from "@/types/game";
 const HAS_PASSED_KEY = "hasPassedSupportFlow";
 const AD_STATS_KEY = "adClickStats";
 const CHAT_SESSION_KEY = "supportChatSession";
+const HAS_OPENED_MAILBOX_KEY = "hasOpenedMailbox";
+const HAS_UNLOCKED_LOCKED_MAIL_KEY = "hasUnlockedLockedMail";
+const KNOW_ME_COUNT_KEY = "knowMeCount";
+const HAS_SHOWN_MAILBOX_CHAT_FLOW_KEY = "hasShownMailboxChatFlow";
 
 export function getHasPassedSupportFlow(): boolean {
   if (typeof window === "undefined") return false;
@@ -84,4 +88,65 @@ export function getChatSession(): StoredChatSession | null {
 export function saveChatSession(session: StoredChatSession): void {
   if (typeof window === "undefined") return;
   sessionStorage.setItem(CHAT_SESSION_KEY, JSON.stringify(session));
+}
+
+export function getHasOpenedMailbox(): boolean {
+  if (typeof window === "undefined") return false;
+  return localStorage.getItem(HAS_OPENED_MAILBOX_KEY) === "true";
+}
+
+export function setHasOpenedMailbox(value: boolean): void {
+  if (typeof window === "undefined") return;
+  if (value) {
+    localStorage.setItem(HAS_OPENED_MAILBOX_KEY, "true");
+  } else {
+    localStorage.removeItem(HAS_OPENED_MAILBOX_KEY);
+  }
+}
+
+export function getHasUnlockedLockedMail(): boolean {
+  if (typeof window === "undefined") return false;
+  return localStorage.getItem(HAS_UNLOCKED_LOCKED_MAIL_KEY) === "true";
+}
+
+export function setHasUnlockedLockedMail(value: boolean): void {
+  if (typeof window === "undefined") return;
+  if (value) {
+    localStorage.setItem(HAS_UNLOCKED_LOCKED_MAIL_KEY, "true");
+  } else {
+    localStorage.removeItem(HAS_UNLOCKED_LOCKED_MAIL_KEY);
+  }
+}
+
+export function getKnowMeCount(): number {
+  if (typeof window === "undefined") return 0;
+  const raw = localStorage.getItem(KNOW_ME_COUNT_KEY);
+  if (!raw) return 0;
+  const parsed = Number.parseInt(raw, 10);
+  return Number.isNaN(parsed) ? 0 : parsed;
+}
+
+export function setKnowMeCount(count: number): void {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(KNOW_ME_COUNT_KEY, String(count));
+}
+
+export function incrementKnowMeCount(): number {
+  const next = getKnowMeCount() + 1;
+  setKnowMeCount(next);
+  return next;
+}
+
+export function getHasShownMailboxChatFlow(): boolean {
+  if (typeof window === "undefined") return false;
+  return localStorage.getItem(HAS_SHOWN_MAILBOX_CHAT_FLOW_KEY) === "true";
+}
+
+export function setHasShownMailboxChatFlow(value: boolean): void {
+  if (typeof window === "undefined") return;
+  if (value) {
+    localStorage.setItem(HAS_SHOWN_MAILBOX_CHAT_FLOW_KEY, "true");
+  } else {
+    localStorage.removeItem(HAS_SHOWN_MAILBOX_CHAT_FLOW_KEY);
+  }
 }

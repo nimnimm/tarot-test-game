@@ -7,6 +7,8 @@ export type ChatState =
   | "awaitingPhoneNumber"
   | "accepted";
 
+export type ChatMessageSpecial = "hidden_error" | "survey_button";
+
 export type AdClickStats = {
   clickedAdIds: string[];
   totalClicks: number;
@@ -47,14 +49,14 @@ export type ChatMessage = {
   id: string;
   text: ReactNode;
   sender: "system" | "user";
-  special?: "hidden_error";
+  special?: ChatMessageSpecial;
 };
 
 export type StoredChatMessage = {
   id: string;
   text: string;
   sender: "system" | "user";
-  special?: "hidden_error";
+  special?: ChatMessageSpecial;
 };
 
 export type StoredChatSession = {

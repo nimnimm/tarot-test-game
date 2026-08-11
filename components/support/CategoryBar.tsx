@@ -16,7 +16,12 @@ export default function CategoryBar({ activeTab }: CategoryBarProps) {
   const [hasPassed, setHasPassed] = useState(false);
 
   useEffect(() => {
-    const refresh = () => setHasPassed(getHasPassedSupportFlow());
+    const refresh = () => {
+      queueMicrotask(() => {
+        setHasPassed(getHasPassedSupportFlow());
+      });
+    };
+
     refresh();
     window.addEventListener("supportFlowPassed", refresh);
     return () => window.removeEventListener("supportFlowPassed", refresh);

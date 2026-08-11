@@ -9,7 +9,11 @@ export default function CounselorList() {
   const [hasPassed, setHasPassed] = useState(false);
 
   useEffect(() => {
-    const refresh = () => setHasPassed(getHasPassedSupportFlow());
+    const refresh = () => {
+      queueMicrotask(() => {
+        setHasPassed(getHasPassedSupportFlow());
+      });
+    };
     refresh();
     window.addEventListener("storage", refresh);
     window.addEventListener("supportFlowPassed", refresh);

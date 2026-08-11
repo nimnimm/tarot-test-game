@@ -2,19 +2,22 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { getHasPassedSupportFlow } from "@/lib/storage";
+import { getHasOpenedMailbox, getHasPassedSupportFlow } from "@/lib/storage";
 import SupportLayout from "@/components/support/SupportLayout";
 import MailLogin from "@/components/support/MailLogin";
+import MailboxInbox from "@/components/support/MailboxInbox";
 import Popup from "@/components/common/Popup";
 
 export default function MailPage() {
   const router = useRouter();
   const [hasPassed, setHasPassed] = useState<boolean | null>(null);
+  const [mailboxOpen, setMailboxOpen] = useState(false);
   const [showNoPermission, setShowNoPermission] = useState(false);
 
   useEffect(() => {
     const passed = getHasPassedSupportFlow();
     setHasPassed(passed);
+    setMailboxOpen(getHasOpenedMailbox());
     if (!passed) {
       setShowNoPermission(true);
     }
@@ -32,7 +35,11 @@ export default function MailPage() {
     <>
       <SupportLayout activeTab="chat">
         {hasPassed ? (
-          <MailLogin />
+          mailboxOpen ? (
+            <MailboxInbox />
+          ) : (
+            <MailLogin onLoginSuccess={() => setMailboxOpen(true)} />
+          )
         ) : (
           <div className="flex min-h-[400px] items-center justify-center text-[#666]">
             메일함 접근 권한이 없습니다.

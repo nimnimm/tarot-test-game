@@ -2,22 +2,26 @@
 
 import { useState } from "react";
 import { VALID_EMAIL } from "@/lib/constants";
+import { setHasOpenedMailbox } from "@/lib/storage";
 import Button from "@/components/common/Button";
 import Popup from "@/components/common/Popup";
 
-export default function MailLogin() {
+type MailLoginProps = {
+  onLoginSuccess: () => void;
+};
+
+export default function MailLogin({ onLoginSuccess }: MailLoginProps) {
   const [email, setEmail] = useState("");
   const [popupMessage, setPopupMessage] = useState<string | null>(null);
 
   const handleSubmit = () => {
     const trimmed = email.trim().toLowerCase();
     if (trimmed === VALID_EMAIL) {
-      setPopupMessage(
-        "현재 여기까지 공개되어 있습니다. 입사를 환영합니다. 플레이 해주셔서 감사합니다."
-      );
-    } else {
-      setPopupMessage("존재하지 않는 회원정보입니다.");
+      setHasOpenedMailbox(true);
+      onLoginSuccess();
+      return;
     }
+    setPopupMessage("존재하지 않는 회원정보입니다.");
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {

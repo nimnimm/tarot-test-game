@@ -1,10 +1,40 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ChatMessage, ChatState, StoredChatMessage } from "@/types/game";
-import { isValidSupportPhone } from "@/lib/constants";
-import { getChatSession, saveChatSession, setHasPassedSupportFlow } from "@/lib/storage";
+import Link from "next/link";
+import type { ChatMessage, ChatMessageSpecial, ChatState, StoredChatMessage } from "@/types/game";
+import { KNOW_ME_PHRASE, isValidSupportPhone } from "@/lib/constants";
+import {
+  getChatSession,
+  getHasOpenedMailbox,
+  getHasShownMailboxChatFlow,
+  getHasUnlockedLockedMail,
+  incrementKnowMeCount,
+  saveChatSession,
+  setHasPassedSupportFlow,
+  setHasShownMailboxChatFlow,
+} from "@/lib/storage";
 import Button from "@/components/common/Button";
+
+const MAILBOX_CHAT_MESSAGES = [
+  "ㄷ 드디어 사람이다. ㄱ그쪽은 진짜 사람 맞죠??",
+  "ㄴ나만 여기에 혼자 있는 줄 알고 ㄷ두려웠는데",
+  "ㄱ 거기 있으면 대답 좀 해봐요 ㄱ 계속 가만있지 말고 제발",
+  "ㄷ 대답 좀 ㅁ뭐라고 말 좀 해봐요",
+];
+
+const KNOW_ME_RESPONSES: Record<number, string[]> = {
+  1: ["남나린 신입사원 업무로 복귀하세요"],
+  2: ["해당 행위는 업무고과에 반영되며, 불리하게 적용될 수 있음을 알려드립니다."],
+  3: ["뭐야 자꾸? 너 남나린 아니야? 기껏 취업도 시켜줬더니 뭐가 불만인데"],
+  4: ["에이씨 설마 또 채용 담당자가 실수했나??? 요즘 이런 실수가 왜 이렇게 많아 안 그래도 사람 부족해 죽겠구만"],
+  5: [
+    "귀하는 퇴사 처리 되었습니다.",
+    "플레이 해주셔서 감사합니다! 게임에 대한 간단한 설문이 준비되어있습니다. 설문 참여는 제작자에게 많은 도움이 됩니다.",
+  ],
+};
+
+type SequentialItem = string | { special: ChatMessageSpecial };
 
 function HiddenErrorMessage() {
   return (
@@ -29,6 +59,16 @@ function HiddenErrorMessage() {
 function renderMessageContent(msg: ChatMessage) {
   if (msg.special === "hidden_error") {
     return <HiddenErrorMessage />;
+  }
+  if (msg.special === "survey_button") {
+    return (
+      <Link
+        href="/survey"
+        className="inline-block rounded border border-[#000080] bg-[#cce5ff] px-3 py-1 text-sm font-bold text-[#000080] no-underline hover:bg-[#b8daff] focus:outline-none focus:ring-2 focus:ring-blue-600"
+      >
+        설문 참여하기
+      </Link>
+    );
   }
   return msg.text;
 }
@@ -55,6 +95,10 @@ function fromStoredMessages(stored: StoredChatMessage[]): ChatMessage[] {
   }));
 }
 
+function dispatchSupportFlowPassed() {
+  window.dispatchEvent(new Event("supportFlowPassed"));
+}
+
 export default function ChatSupport() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
@@ -62,6 +106,7 @@ export default function ChatSupport() {
   const [isProcessing, setIsProcessing] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatStateRef = useRef<ChatState>("initial");
+  const messagesRef = useRef<ChatMessage[]>([]);
   const welcomeStartedRef = useRef(false);
 
   const persistSession = useCallback((nextMessages: ChatMessage[], nextChatState: ChatState) => {
@@ -71,6 +116,15 @@ export default function ChatSupport() {
       initialized: true,
     });
   }, []);
+
+  const applyMessages = useCallback(
+    (nextMessages: ChatMessage[], nextChatState?: ChatState) => {
+      messagesRef.current = nextMessages;
+      setMessages(nextMessages);
+      persistSession(nextMessages, nextChatState ?? chatStateRef.current);
+    },
+    [persistSession]
+  );
 
   const scrollToBottom = useCallback(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -86,13 +140,16 @@ export default function ChatSupport() {
 
   const addMessagesSequentially = useCallback(
     async (
-      items: Array<string | { special: "hidden_error" }>,
-      onComplete?: (finalMessages: ChatMessage[]) => void
+      items: SequentialItem[],
+      onComplete?: (finalMessages: ChatMessage[]) => void,
+      delayMs?: number
     ) => {
       setIsProcessing(true);
 
+      let accumulated = [...messagesRef.current];
+
       for (const item of items) {
-        await new Promise((r) => setTimeout(r, randomDelay()));
+        await new Promise((r) => setTimeout(r, delayMs ?? randomDelay()));
         const newMsg: ChatMessage =
           typeof item === "string"
             ? {
@@ -104,32 +161,25 @@ export default function ChatSupport() {
                 id: `${Date.now()}-${Math.random()}`,
                 text: "",
                 sender: "system",
-                special: "hidden_error",
+                special: item.special,
               };
 
-        await new Promise<void>((resolve) => {
-          setMessages((prev) => {
-            const next = [...prev, newMsg];
-            persistSession(next, chatStateRef.current);
-            resolve();
-            return next;
-          });
-        });
+        accumulated = [...accumulated, newMsg];
+        applyMessages(accumulated);
       }
 
       setIsProcessing(false);
-      setMessages((prev) => {
-        onComplete?.(prev);
-        return prev;
-      });
+      onComplete?.(accumulated);
     },
-    [persistSession]
+    [applyMessages]
   );
 
   useEffect(() => {
     const session = getChatSession();
     if (session?.initialized && session.messages.length > 0) {
-      setMessages(fromStoredMessages(session.messages));
+      const restored = fromStoredMessages(session.messages);
+      messagesRef.current = restored;
+      setMessages(restored);
       setChatState(session.chatState);
       welcomeStartedRef.current = true;
       return;
@@ -138,7 +188,7 @@ export default function ChatSupport() {
     if (welcomeStartedRef.current) return;
     welcomeStartedRef.current = true;
 
-    addMessagesSequentially(
+    void addMessagesSequentially(
       [
         "항상 저희의 서비스를 이용해주셔서 감사합니다.",
         '"안녕"을 입력해 상담사와 1대1 대화를 시작하세요!',
@@ -152,19 +202,27 @@ export default function ChatSupport() {
   }, [addMessagesSequentially, persistSession]);
 
   const addUnknownCommand = useCallback(() => {
-    setMessages((prev) => {
-      const next: ChatMessage[] = [
-        ...prev,
-        {
-          id: `${Date.now()}-${Math.random()}`,
-          text: "존재하지 않는 명령어입니다.",
-          sender: "system",
-        },
-      ];
-      persistSession(next, chatStateRef.current);
-      return next;
-    });
-  }, [persistSession]);
+    const next: ChatMessage[] = [
+      ...messagesRef.current,
+      {
+        id: `${Date.now()}-${Math.random()}`,
+        text: "존재하지 않는 명령어입니다.",
+        sender: "system",
+      },
+    ];
+    applyMessages(next);
+  }, [applyMessages]);
+
+  const handleAcceptanceComplete = useCallback(
+    (finalMessages: ChatMessage[]) => {
+      const nextState: ChatState = "accepted";
+      setHasPassedSupportFlow(true);
+      setChatState(nextState);
+      persistSession(finalMessages, nextState);
+      queueMicrotask(dispatchSupportFlowPassed);
+    },
+    [persistSession]
+  );
 
   const handleSubmit = async () => {
     const trimmed = input.trim();
@@ -176,14 +234,56 @@ export default function ChatSupport() {
       sender: "user",
     };
 
-    setMessages((prev) => {
-      const next = [...prev, userMessage];
-      persistSession(next, chatStateRef.current);
-      return next;
-    });
+    applyMessages([...messagesRef.current, userMessage]);
     setInput("");
 
+    if (trimmed === KNOW_ME_PHRASE) {
+      if (!getHasUnlockedLockedMail()) {
+        await addMessagesSequentially(
+          Array.from({ length: 10 }, () => "네가 그걸 어떻게 알아"),
+          undefined,
+          400
+        );
+        return;
+      }
+
+      const count = incrementKnowMeCount();
+      if (count > 5) {
+        addUnknownCommand();
+        return;
+      }
+
+      const responses = KNOW_ME_RESPONSES[count];
+      const items: SequentialItem[] = [...responses];
+      if (count === 5) {
+        items.push({ special: "survey_button" });
+      }
+      await addMessagesSequentially(items);
+      return;
+    }
+
     const currentState = chatStateRef.current;
+
+    if (
+      currentState === "accepted" &&
+      getHasOpenedMailbox() &&
+      !getHasShownMailboxChatFlow()
+    ) {
+      await addMessagesSequentially(MAILBOX_CHAT_MESSAGES, (finalMessages) => {
+        setHasShownMailboxChatFlow(true);
+        persistSession(finalMessages, currentState);
+      });
+      return;
+    }
+
+    if (
+      currentState === "accepted" &&
+      getHasOpenedMailbox() &&
+      getHasShownMailboxChatFlow()
+    ) {
+      addUnknownCommand();
+      return;
+    }
 
     if (currentState === "awaitingGreeting") {
       if (trimmed === "안녕") {
@@ -227,13 +327,7 @@ export default function ChatSupport() {
             "관련 문서는 메일로 송부하였습니다.",
             "다시 한번 합격 축하드립니다!",
           ],
-          (finalMessages) => {
-            const nextState: ChatState = "accepted";
-            setHasPassedSupportFlow(true);
-            setChatState(nextState);
-            persistSession(finalMessages, nextState);
-            window.dispatchEvent(new Event("supportFlowPassed"));
-          }
+          handleAcceptanceComplete
         );
       } else {
         addUnknownCommand();

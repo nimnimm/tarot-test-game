@@ -8,6 +8,10 @@ export const SUPPORT_PHONE = "01000003614";
 
 export const VALID_EMAIL = "bbd@nextbridge.test";
 
+export const LOCKED_MAIL_PASSWORD = "6551";
+
+export const KNOW_ME_PHRASE = "나를 모르느냐";
+
 export const MAX_CARD_SELECTION = 4;
 
 export const TOTAL_TAROT_CARDS = 20;
@@ -102,6 +106,6 @@ export function normalizeCode(input: string): string {
 }
 
 export function isValidSupportPhone(input: string): boolean {
-  const digits = input.replace(/\D/g, "");
-  return digits === SUPPORT_PHONE;
+  const normalized = input.trim().replace(/[-\s]/g, "");
+  return normalized === SUPPORT_PHONE;
 }
