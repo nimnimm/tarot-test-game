@@ -87,8 +87,6 @@ export default function SurveyForm() {
   const [yesNoAnswers, setYesNoAnswers] = useState<YesNoAnswers>({});
   const [bannerLikert, setBannerLikert] = useState<LikertAnswers>({});
   const [openResponse, setOpenResponse] = useState("");
-  const [interviewChoice, setInterviewChoice] = useState("");
-  const [contact, setContact] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [popupMessage, setPopupMessage] = useState<string | null>(null);
 
@@ -116,11 +114,6 @@ export default function SurveyForm() {
       }
     }
 
-    if (!interviewChoice) return "후속 인터뷰 참여 의향을 선택해주세요.";
-    if (interviewChoice === "available" && !contact.trim()) {
-      return "인터뷰 참여 가능 시 연락처를 입력해주세요.";
-    }
-
     return null;
   };
 
@@ -139,8 +132,6 @@ export default function SurveyForm() {
       exploration: { ...likertAnswers, ...yesNoAnswers },
       bannerPerception: bannerLikert,
       openResponse: openResponse.trim(),
-      interviewChoice,
-      contact: interviewChoice === "available" ? contact.trim() : "",
       submittedAt: new Date().toISOString(),
     };
 
@@ -298,7 +289,7 @@ export default function SurveyForm() {
         <section className="mb-8">
           <SectionTitle>4. 서술형 응답 (선택)</SectionTitle>
 
-          <label className="mb-6 block text-sm text-[#333]">
+          <label className="block text-sm text-[#333]">
             <span className="mb-2 block">
               광고 배너 영역이라고 생각한 순간, 그럼에도 눌러본 이유(혹은 누르지 않은
               이유)가 있다면 적어주세요.
@@ -311,46 +302,6 @@ export default function SurveyForm() {
               placeholder="자유롭게 작성해주세요. (선택)"
             />
           </label>
-
-          <fieldset>
-            <legend className="mb-2 text-sm text-[#333]">
-              간단한 후속 인터뷰(약 5분)에 참여할 의향이 있으신가요?
-            </legend>
-            <div className="space-y-3 text-sm text-[#333]">
-              <label className="flex items-center gap-2">
-                <input
-                  type="radio"
-                  name="interview"
-                  value="available"
-                  checked={interviewChoice === "available"}
-                  onChange={(e) => setInterviewChoice(e.target.value)}
-                  className="accent-[#000080]"
-                />
-                참여 가능
-              </label>
-              {interviewChoice === "available" && (
-                <input
-                  type="text"
-                  value={contact}
-                  onChange={(e) => setContact(e.target.value)}
-                  placeholder="가능한 경우 연락처를 적어주세요"
-                  aria-label="인터뷰 연락처"
-                  className="ml-6 w-full max-w-md border border-[#808080] bg-white px-3 py-2 text-sm text-black focus:outline-none focus:ring-1 focus:ring-blue-600"
-                />
-              )}
-              <label className="flex items-center gap-2">
-                <input
-                  type="radio"
-                  name="interview"
-                  value="unavailable"
-                  checked={interviewChoice === "unavailable"}
-                  onChange={(e) => setInterviewChoice(e.target.value)}
-                  className="accent-[#000080]"
-                />
-                어려움
-              </label>
-            </div>
-          </fieldset>
         </section>
 
         <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
