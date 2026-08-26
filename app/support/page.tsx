@@ -11,7 +11,7 @@ function SupportContent() {
   const tab = searchParams.get("tab") === "counselors" ? "counselors" : "chat";
 
   return (
-    <SupportLayout activeTab={tab}>
+    <SupportLayout category={tab}>
       {tab === "counselors" ? <CounselorList /> : <ChatSupport />}
     </SupportLayout>
   );

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { VALID_EMAIL } from "@/lib/constants";
+import { logClick, logStageComplete } from "@/lib/logEvent";
 import { setHasOpenedMailbox } from "@/lib/storage";
 import Button from "@/components/common/Button";
 import Popup from "@/components/common/Popup";
@@ -15,9 +16,11 @@ export default function MailLogin({ onLoginSuccess }: MailLoginProps) {
   const [popupMessage, setPopupMessage] = useState<string | null>(null);
 
   const handleSubmit = () => {
+    logClick("mail_submit");
     const trimmed = email.trim().toLowerCase();
     if (trimmed === VALID_EMAIL) {
       setHasOpenedMailbox(true);
+      logStageComplete("mail_login");
       onLoginSuccess();
       return;
     }

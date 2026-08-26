@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { MAX_CARD_SELECTION } from "@/lib/constants";
+import { logStageComplete } from "@/lib/logEvent";
 import TarotCardRow from "./TarotCardRow";
 import TarotResult from "./TarotResult";
 import SecretCodeInput from "./SecretCodeInput";
@@ -20,6 +21,7 @@ export default function TarotLanding() {
 
   useEffect(() => {
     if (selectedCards.length === MAX_CARD_SELECTION && !revealed) {
+      logStageComplete("tarot");
       const timer = setTimeout(() => {
         setRevealed(true);
         setTimeout(() => setShowResult(true), 600);

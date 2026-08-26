@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LOCKED_MAIL_PASSWORD } from "@/lib/constants";
+import { logClick, logStageComplete } from "@/lib/logEvent";
 import { getHasUnlockedLockedMail, setHasUnlockedLockedMail } from "@/lib/storage";
+import type { MailAdView } from "@/components/support/SupportLayout";
 import Button from "@/components/common/Button";
 import Popup from "@/components/common/Popup";
 
@@ -46,15 +48,21 @@ type MailViewProps = {
   body: string;
   attachmentSrc?: string;
   attachmentAlt?: string;
+  mailId?: string;
   onBack: () => void;
 };
 
-function MailView({ title, body, attachmentSrc, attachmentAlt, onBack }: MailViewProps) {
+function MailView({ title, body, attachmentSrc, attachmentAlt, mailId, onBack }: MailViewProps) {
+  const handleBack = () => {
+    logClick("mail_back");
+    onBack();
+  };
+
   return (
     <div>
       <button
         type="button"
-        onClick={onBack}
+        onClick={handleBack}
         className="mb-3 text-sm text-[#000080] underline focus:outline-none focus:ring-1 focus:ring-blue-600"
       >
         ← 목록으로
@@ -64,14 +72,19 @@ function MailView({ title, body, attachmentSrc, attachmentAlt, onBack }: MailVie
       </h3>
       <div className="whitespace-pre-line text-sm leading-relaxed text-[#333]">{body}</div>
       {attachmentSrc && (
-        <div className="mt-4 border border-[#808080] bg-white p-2">
+        <button
+          type="button"
+          onClick={() => logClick("mail1_image", { mail_id: mailId ?? "mail-1" })}
+          className="mt-4 w-full cursor-pointer border border-[#808080] bg-white p-2 text-left focus:outline-none focus:ring-2 focus:ring-blue-600"
+          aria-label="메일 첨부 이미지"
+        >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={attachmentSrc}
             alt={attachmentAlt ?? "첨부 이미지"}
-            className="mx-auto h-auto w-full max-w-2xl"
+            className="mx-auto h-auto w-full max-w-2xl pointer-events-none"
           />
-        </div>
+        </button>
       )}
     </div>
   );
@@ -87,8 +100,10 @@ function PasswordModal({ onClose, onSuccess }: PasswordModalProps) {
   const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = () => {
+    logClick("locked_mail_submit");
     if (password.trim() === LOCKED_MAIL_PASSWORD) {
       setHasUnlockedLockedMail(true);
+      logStageComplete("locked_mail");
       onSuccess();
       return;
     }
@@ -111,7 +126,10 @@ function PasswordModal({ onClose, onSuccess }: PasswordModalProps) {
           className="mb-3 w-full border border-[#808080] bg-white px-2 py-1 text-sm text-black focus:outline-none focus:ring-1 focus:ring-blue-600"
         />
         <div className="flex justify-end gap-2">
-          <Button variant="retro" onClick={onClose}>
+          <Button variant="retro" onClick={() => {
+            logClick("locked_mail_cancel");
+            onClose();
+          }}>
             취소
           </Button>
           <Button variant="retro" onClick={handleSubmit}>
@@ -124,16 +142,35 @@ function PasswordModal({ onClose, onSuccess }: PasswordModalProps) {
   );
 }
 
-export default function MailboxInbox() {
+type MailboxInboxProps = {
+  onMailViewChange?: (view: MailAdView) => void;
+};
+
+export default function MailboxInbox({ onMailViewChange }: MailboxInboxProps) {
   const [selectedMailId, setSelectedMailId] = useState<string | null>(null);
   const [unlocked, setUnlocked] = useState(() => getHasUnlockedLockedMail());
   const [showPasswordModal, setShowPasswordModal] = useState(false);
 
+  useEffect(() => {
+    if (!onMailViewChange) return;
+    if (selectedMailId === MAIL_1.id) {
+      onMailViewChange("mail1");
+      return;
+    }
+    if (selectedMailId === MAIL_2.id && unlocked) {
+      onMailViewChange("mail2");
+      return;
+    }
+    onMailViewChange("inbox");
+  }, [selectedMailId, unlocked, onMailViewChange]);
+
   const handleMailClick = (mailId: string) => {
     if (mailId === MAIL_2.id && !unlocked) {
+      logClick("mail_open", { mail_id: "mail_2_locked" });
       setShowPasswordModal(true);
       return;
     }
+    logClick("mail_open", { mail_id: mailId });
     setSelectedMailId(mailId);
   };
 
@@ -148,6 +185,7 @@ export default function MailboxInbox() {
       <MailView
         title={MAIL_1.title}
         body={MAIL_1.body}
+        mailId={MAIL_1.id}
         attachmentSrc="/images/mail/handover-document.png"
         attachmentAlt="업무 인수·인계서 첨부 이미지"
         onBack={() => setSelectedMailId(null)}

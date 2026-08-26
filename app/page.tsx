@@ -1,5 +1,5 @@
-import TarotLanding from "@/components/tarot/TarotLanding";
+import StartPage from "@/components/start/StartPage";
 
 export default function Home() {
-  return <TarotLanding />;
+  return <StartPage />;
 }

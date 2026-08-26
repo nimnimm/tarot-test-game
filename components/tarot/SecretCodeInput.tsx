@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { HINT_CODE, SECRET_CODE, normalizeCode } from "@/lib/constants";
+import { logClick, logSecretCodeSubmit } from "@/lib/logEvent";
 import Button from "@/components/common/Button";
 import Popup from "@/components/common/Popup";
 
@@ -60,14 +61,20 @@ export default function SecretCodeInput() {
       setPopupMessage("비밀 코드를 입력해주세요.");
       return;
     }
+
+    logClick("secret_code_submit");
+
     if (normalized === HINT_CODE) {
+      logSecretCodeSubmit("hint");
       router.push("/hint");
       return;
     }
     if (normalized === SECRET_CODE) {
+      logSecretCodeSubmit("success_help");
       router.push("/support");
       return;
     }
+    logSecretCodeSubmit("wrong");
     setPopupMessage("일치하지 않는 코드입니다! 다시 시도해주세요.");
   };
 

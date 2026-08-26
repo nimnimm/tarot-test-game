@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getHasPassedSupportFlow } from "@/lib/storage";
+import { logClick } from "@/lib/logEvent";
 import Popup from "@/components/common/Popup";
 import { useEffect, useState } from "react";
 
 type CategoryBarProps = {
-  activeTab: "chat" | "counselors";
+  activeTab: "chat" | "counselors" | "mail";
 };
 
 export default function CategoryBar({ activeTab }: CategoryBarProps) {
@@ -28,6 +29,7 @@ export default function CategoryBar({ activeTab }: CategoryBarProps) {
   }, []);
 
   const handleMailClick = () => {
+    logClick("mailbox_icon");
     if (hasPassed) {
       router.push("/support/mail");
     } else {
@@ -41,6 +43,7 @@ export default function CategoryBar({ activeTab }: CategoryBarProps) {
         <div className="flex gap-1">
           <Link
             href="/support?tab=chat"
+            onClick={() => logClick("chat_tab")}
             className={`px-3 py-1 text-sm no-underline ${
               activeTab === "chat"
                 ? "border border-[#808080] border-b-white bg-white font-bold text-black"
@@ -51,6 +54,7 @@ export default function CategoryBar({ activeTab }: CategoryBarProps) {
           </Link>
           <Link
             href="/support?tab=counselors"
+            onClick={() => logClick("counselor_tab")}
             className={`px-3 py-1 text-sm no-underline ${
               activeTab === "counselors"
                 ? "border border-[#808080] border-b-white bg-white font-bold text-black"
@@ -64,7 +68,11 @@ export default function CategoryBar({ activeTab }: CategoryBarProps) {
         <button
           type="button"
           onClick={handleMailClick}
-          className="flex items-center gap-1 px-2 py-1 hover:bg-[#c0c0c0] focus:outline-none focus:ring-1 focus:ring-blue-600"
+          className={`flex items-center gap-1 px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-600 ${
+            activeTab === "mail"
+              ? "border border-[#808080] border-b-white bg-white font-bold text-black"
+              : "hover:bg-[#c0c0c0]"
+          }`}
           aria-label="메일함"
         >
           <span className="text-xl" aria-hidden="true">

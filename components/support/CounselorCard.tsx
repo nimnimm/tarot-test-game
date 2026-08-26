@@ -6,6 +6,7 @@ import {
   PARK_JUNHO_IMAGE_PATTERN,
   PARK_JUNHO_IMAGES,
 } from "@/lib/constants";
+import { logClick } from "@/lib/logEvent";
 
 type CounselorCardProps = {
   counselor: Counselor;
@@ -18,6 +19,8 @@ export default function CounselorCard({ counselor }: CounselorCardProps) {
   const [photoState, setPhotoState] = useState<ParkJunhoPhotoState>("default");
 
   const handlePhotoClick = () => {
+    logClick("counselor_photo", { counselor_id: counselor.id });
+
     if (!counselor.hasBlinkInteraction) return;
 
     const patternIndex = clickCount % PARK_JUNHO_IMAGE_PATTERN.length;
@@ -65,9 +68,14 @@ export default function CounselorCard({ counselor }: CounselorCardProps) {
       </button>
       <div className="text-sm text-[#333]">
         {counselor.isNewEmployee && (
-          <p className="mb-1 inline-block rounded border border-[#000080] bg-[#e8e8ff] px-2 py-0.5 text-xs font-bold text-[#000080]">
+          <button
+            type="button"
+            onClick={() => logClick("new_employee_badge", { counselor_id: counselor.id })}
+            className="mb-1 inline-block cursor-pointer rounded border border-[#000080] bg-[#e8e8ff] px-2 py-0.5 text-xs font-bold text-[#000080] focus:outline-none focus:ring-1 focus:ring-blue-600"
+            aria-label="신입사원 뱃지"
+          >
             신입사원
-          </p>
+          </button>
         )}
         <p className="font-bold text-[#000080]">{counselor.name}</p>
         <p>성별: {counselor.gender}</p>

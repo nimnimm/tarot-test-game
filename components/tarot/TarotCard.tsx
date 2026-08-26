@@ -1,6 +1,7 @@
 "use client";
 
 import TarotCardImage from "./TarotCardImage";
+import { logClick } from "@/lib/logEvent";
 
 type TarotCardProps = {
   index: number;
@@ -35,6 +36,7 @@ export default function TarotCard({
 }: TarotCardProps) {
   const handleClick = () => {
     if (!disabled && !isSelected && onSelect) {
+      logClick("tarot_card");
       onSelect(index);
     }
   };
@@ -42,6 +44,7 @@ export default function TarotCard({
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if ((e.key === "Enter" || e.key === " ") && !disabled && !isSelected && onSelect) {
       e.preventDefault();
+      logClick("tarot_card");
       onSelect(index);
     }
   };
@@ -60,16 +63,20 @@ export default function TarotCard({
       className={`relative shrink-0 cursor-pointer transition-all duration-300 ease-out focus:outline-none focus:ring-2 focus:ring-purple-400/60 ${
         compact
           ? isSelected
-            ? "scale-105 z-20"
+            ? "z-20 scale-110 -translate-y-2"
             : ""
           : isSelected
-            ? "scale-110 -translate-y-4 z-20"
-            : "hover:scale-105 hover:-translate-y-3 hover:z-10"
+            ? "z-20 scale-110 -translate-y-4"
+            : "hover:z-10 hover:scale-105 hover:-translate-y-3"
       } ${disabled && !isSelected ? "pointer-events-none" : ""} ${className}`}
     >
       <div
-        className={`relative overflow-hidden rounded-lg border-2 border-amber-600/60 shadow-lg shadow-purple-900/50 ${
+        className={`relative overflow-hidden rounded-lg border-2 shadow-lg transition-all duration-300 ${
           compact ? "mx-auto h-28 w-[4.5rem]" : "h-44 w-28 sm:h-52 sm:w-32 md:h-56 md:w-36"
+        } ${
+          isSelected
+            ? "border-amber-400 shadow-amber-500/50 ring-2 ring-purple-400/80 ring-offset-1 ring-offset-[#0a0612]"
+            : "border-amber-600/60 shadow-purple-900/50"
         } ${isRevealed ? "card-flip" : ""}`}
       >
         {isRevealed && frontSrc ? (

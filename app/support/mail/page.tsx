@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getHasOpenedMailbox, getHasPassedSupportFlow } from "@/lib/storage";
-import SupportLayout from "@/components/support/SupportLayout";
+import SupportLayout, { type MailAdView } from "@/components/support/SupportLayout";
 import MailLogin from "@/components/support/MailLogin";
 import MailboxInbox from "@/components/support/MailboxInbox";
 import Popup from "@/components/common/Popup";
@@ -13,6 +13,7 @@ export default function MailPage() {
   const [hasPassed, setHasPassed] = useState<boolean | null>(null);
   const [mailboxOpen, setMailboxOpen] = useState(false);
   const [showNoPermission, setShowNoPermission] = useState(false);
+  const [mailView, setMailView] = useState<MailAdView>("inbox");
 
   useEffect(() => {
     const passed = getHasPassedSupportFlow();
@@ -33,10 +34,10 @@ export default function MailPage() {
 
   return (
     <>
-      <SupportLayout activeTab="chat">
+      <SupportLayout category="mail" mailView={mailView}>
         {hasPassed ? (
           mailboxOpen ? (
-            <MailboxInbox />
+            <MailboxInbox onMailViewChange={setMailView} />
           ) : (
             <MailLogin onLoginSuccess={() => setMailboxOpen(true)} />
           )

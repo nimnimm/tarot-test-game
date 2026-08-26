@@ -1,9 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import type { ChatMessage, ChatMessageSpecial, ChatState, StoredChatMessage } from "@/types/game";
-import { KNOW_ME_PHRASE, isValidSupportPhone } from "@/lib/constants";
+import { KNOW_ME_PHRASE, SURVEY_URL, isValidSupportPhone } from "@/lib/constants";
+import {
+  logClick,
+  logGameComplete,
+  logKnowMeInput,
+  logStageComplete,
+  logSurveyClick,
+} from "@/lib/logEvent";
 import {
   getChatSession,
   getHasOpenedMailbox,
@@ -56,19 +62,31 @@ function HiddenErrorMessage() {
   );
 }
 
+function SurveyButton() {
+  const handleSurveyClick = () => {
+    logClick("survey_button");
+    logSurveyClick();
+  };
+
+  return (
+    <a
+      href={SURVEY_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={handleSurveyClick}
+      className="inline-block rounded border border-[#000080] bg-[#cce5ff] px-3 py-1 text-sm font-bold text-[#000080] no-underline hover:bg-[#b8daff] focus:outline-none focus:ring-2 focus:ring-blue-600"
+    >
+      설문 참여하기
+    </a>
+  );
+}
+
 function renderMessageContent(msg: ChatMessage) {
   if (msg.special === "hidden_error") {
     return <HiddenErrorMessage />;
   }
   if (msg.special === "survey_button") {
-    return (
-      <Link
-        href="/survey"
-        className="inline-block rounded border border-[#000080] bg-[#cce5ff] px-3 py-1 text-sm font-bold text-[#000080] no-underline hover:bg-[#b8daff] focus:outline-none focus:ring-2 focus:ring-blue-600"
-      >
-        설문 참여하기
-      </Link>
-    );
+    return <SurveyButton />;
   }
   return msg.text;
 }
@@ -217,6 +235,7 @@ export default function ChatSupport() {
     (finalMessages: ChatMessage[]) => {
       const nextState: ChatState = "accepted";
       setHasPassedSupportFlow(true);
+      logStageComplete("support_phone");
       setChatState(nextState);
       persistSession(finalMessages, nextState);
       queueMicrotask(dispatchSupportFlowPassed);
@@ -227,6 +246,8 @@ export default function ChatSupport() {
   const handleSubmit = async () => {
     const trimmed = input.trim();
     if (!trimmed || isProcessing || chatStateRef.current === "initial") return;
+
+    logClick("chat_submit");
 
     const userMessage: ChatMessage = {
       id: `${Date.now()}-user`,
@@ -248,6 +269,7 @@ export default function ChatSupport() {
       }
 
       const count = incrementKnowMeCount();
+      logKnowMeInput(count);
       if (count > 5) {
         addUnknownCommand();
         return;
@@ -256,6 +278,7 @@ export default function ChatSupport() {
       const responses = KNOW_ME_RESPONSES[count];
       const items: SequentialItem[] = [...responses];
       if (count === 5) {
+        logGameComplete();
         items.push({ special: "survey_button" });
       }
       await addMessagesSequentially(items);

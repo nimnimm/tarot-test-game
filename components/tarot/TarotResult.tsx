@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { FIXED_RESULT_CARDS } from "@/lib/constants";
+import { logClick } from "@/lib/logEvent";
 import TarotCardImage from "./TarotCardImage";
 
 function getCardLayout(width: number) {
@@ -40,9 +41,11 @@ export default function TarotResult() {
           }
 
           return (
-            <div
+            <button
               key={card.name}
-              className="absolute top-0 transition-all duration-300 ease-out"
+              type="button"
+              onClick={() => logClick("tarot_result_card", { card_name: card.name })}
+              className="absolute top-0 cursor-pointer border-0 bg-transparent p-0 transition-all duration-300 ease-out focus:outline-none focus:ring-2 focus:ring-purple-400/60"
               style={{
                 left: baseLeft + offsetX,
                 zIndex: isHovered ? 50 : index + 1,
@@ -50,6 +53,7 @@ export default function TarotResult() {
               }}
               onMouseEnter={() => setHoveredIndex(index)}
               onMouseLeave={() => setHoveredIndex(null)}
+              aria-label={`${card.label} 결과 카드`}
             >
               <div className="card-flip relative h-44 w-28 overflow-hidden rounded-lg border-2 border-amber-500/70 shadow-xl shadow-purple-900/60 sm:h-52 sm:w-32 md:h-56 md:w-36">
                 <TarotCardImage
@@ -62,7 +66,7 @@ export default function TarotResult() {
                 {card.label}
                 {card.reversed ? " (역)" : ""}
               </p>
-            </div>
+            </button>
           );
         })}
       </div>

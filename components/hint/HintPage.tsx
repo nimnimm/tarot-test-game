@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { logClick } from "@/lib/logEvent";
 
 type HintSectionProps = {
+  sectionId: string;
   title: string;
   hints: string[];
   answer: string;
@@ -13,6 +15,7 @@ type HintSectionProps = {
 };
 
 function HintSection({
+  sectionId,
   title,
   hints,
   answer,
@@ -28,7 +31,10 @@ function HintSection({
     <section className="border border-purple-500/30 bg-[#1a1025]/80">
       <button
         type="button"
-        onClick={() => setHintsOpen((prev) => !prev)}
+        onClick={() => {
+          logClick("hint_section", { section_id: sectionId });
+          setHintsOpen((prev) => !prev);
+        }}
         className="flex w-full items-center justify-between px-4 py-3 text-left text-purple-100 transition hover:bg-purple-900/30 focus:outline-none focus:ring-2 focus:ring-purple-400/50"
         aria-expanded={hintsOpen}
       >
@@ -48,7 +54,10 @@ function HintSection({
             <>
               <button
                 type="button"
-                onClick={() => setImageOpen((prev) => !prev)}
+                onClick={() => {
+                  logClick("hint_image", { section_id: sectionId });
+                  setImageOpen((prev) => !prev);
+                }}
                 className="mt-3 flex w-full items-center justify-between rounded-md border border-purple-500/30 bg-[#120820] px-3 py-2 text-left text-sm text-purple-200 transition hover:bg-purple-900/20 focus:outline-none focus:ring-2 focus:ring-purple-400/50"
                 aria-expanded={imageOpen}
               >
@@ -77,7 +86,10 @@ function HintSection({
 
           <button
             type="button"
-            onClick={() => setAnswerOpen((prev) => !prev)}
+            onClick={() => {
+              logClick("hint_answer", { section_id: sectionId });
+              setAnswerOpen((prev) => !prev);
+            }}
             className="mt-3 flex w-full items-center justify-between rounded-md border border-purple-500/30 bg-[#120820] px-3 py-2 text-left text-sm text-purple-200 transition hover:bg-purple-900/20 focus:outline-none focus:ring-2 focus:ring-purple-400/50"
             aria-expanded={answerOpen}
           >
@@ -100,11 +112,13 @@ function HintSection({
 
 const HINT_SECTIONS: HintSectionProps[] = [
   {
+    sectionId: "1",
     title: "1. 시크릿 코드 입력",
     hints: ["카드의 앞 글자를 확인해주세요."],
     answer: "HELP",
   },
   {
+    sectionId: "2",
     title: "2. 안내 번호 입력",
     hints: [
       "이상한 띄어쓰기가 포함된 상담 채팅을 드래그해 비밀 메시지를 확인해주세요.",
@@ -113,15 +127,17 @@ const HINT_SECTIONS: HintSectionProps[] = [
     answer: "010-0000-3614",
   },
   {
+    sectionId: "3",
     title: "3. 메일 입력",
     hints: [
       "상담사 리스트에서 새로 추가된 인물을 확인해주세요.",
       "상담사들의 이름 초성과 메일 앞부분의 알파벳을 각각 확인해주세요.",
       "이름 초성의 한글 순서와 메일 앞부분 알파벳의 순서를 비교해주세요.",
     ],
-    answer: "bbd@nextbridge.test",
+    answer: "bbd@fortuneteller.test",
   },
   {
+    sectionId: "4",
     title: "4. 잠금 메일 암호",
     hints: [
       "메일을 확인해 이미지 속 스도쿠를 풀어주세요.",
@@ -156,7 +172,8 @@ export default function HintPage() {
 
         <div className="mt-8 text-center">
           <Link
-            href="/"
+            href="/game"
+            onClick={() => logClick("hint_back")}
             className="inline-block rounded-md border border-purple-500/40 px-6 py-2 text-purple-200 transition hover:bg-purple-900/30 focus:outline-none focus:ring-2 focus:ring-purple-400/50"
           >
             ← 뒤로가기
